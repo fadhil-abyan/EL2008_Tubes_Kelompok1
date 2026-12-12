@@ -1,0 +1,17 @@
+Build dan pengujian Subsistem 2
+================================
+Header kontrak yang digunakan: tracker_types.h dari repository kelompok.
+Compiler host: GCC (C99).
+
+Build dan test dengan warning ketat:
+gcc -std=c99 -Wall -Wextra -Werror -Wshadow -Wconversion -pedantic -I. gps_filter.c tests/test_gps_filter.c -lm -o test_gps_filter
+./test_gps_filter
+
+Build dan test dengan AddressSanitizer + UndefinedBehaviorSanitizer:
+gcc -std=c99 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -I. gps_filter.c tests/test_gps_filter.c -lm -o test_gps_filter_san
+ASAN_OPTIONS=detect_leaks=1 ./test_gps_filter_san
+
+Pemeriksaan tambahan:
+- GCC -fanalyzer: selesai tanpa diagnostic.
+- Semua 19 test case: PASS.
+- Pengujian target Arduino Uno belum dijalankan karena avr-gcc dan arduino-cli tidak tersedia pada lingkungan ini.

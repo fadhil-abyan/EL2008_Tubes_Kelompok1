@@ -1,0 +1,26 @@
+Pengujian Subsistem 2 - gps_filter.c
+=====================================
+[PASS] Titik origin diproyeksikan menjadi (0, 0) meter
+[PASS] Perubahan 0,001 derajat menghasilkan jarak lokal yang sesuai
+[PASS] Proyeksi lokal ke geografis mengembalikan koordinat dengan selisih <= 1 E7
+[PASS] Inisialisasi mengosongkan state dan menetapkan batas 15 m/s
+[PASS] Sampel valid pertama menjadi seed tanpa ditolak
+[PASS] Moving Average menghitung rata-rata tiga sampel awal
+[PASS] Circular buffer menyimpan lima sampel terbaru setelah rollover
+[PASS] Perpindahan di bawah 15 meter per detik diterima
+[PASS] Perpindahan di atas 15 meter per detik ditolak
+[PASS] Sampel normal berikutnya tetap diproses setelah jump ditolak
+[PASS] FIX_NONE menahan posisi dan hanya menambah nofix_streak
+[PASS] FIX_CORRUPT diperlakukan sebagai satu sampel tanpa fix
+[PASS] Filter belum di-reset sebelum no-fix mencapai 10 detik
+[PASS] Filter di-reset saat no-fix mencapai 10 detik
+[PASS] Fix pertama setelah reset menjadi seed baru
+[PASS] Velocity gate memakai dt=2 detik setelah satu detik dropout
+[PASS] Velocity gate menolak 40 meter dalam dua detik
+[PASS] Nilai batas kecepatan nol kembali memakai default 15 m/s
+       Varians raw       : 2.10938 m^2
+       Varians terfilter : 0.00989 m^2
+[PASS] Moving Average mengurangi variasi koordinat saat posisi diam
+
+Ukuran FilterState pada compiler host: 76 byte
+Hasil akhir: 19 PASS, 0 FAIL
