@@ -10,18 +10,18 @@ static unsigned int failed = 0U;
 
 static void check_result(int condition, const char *description)
 {
-    if (condition != 0) {
+    if (condition != 0){
         passed++;
-        (void)printf("[PASS] %s\n", description);
+        printf("[PASS] %s\n", description);
     } else {
         failed++;
-        (void)printf("[FAIL] %s\n", description);
+        printf("[FAIL] %s\n", description);
     }
 }
 
 static void setup_geo(GeofenceConfig *geo)
 {
-    (void)memset(geo, 0, sizeof(*geo));
+    memset(geo, 0, sizeof(*geo));
 
     /* Titik acuan contoh di sekitar Kampus Ganesha ITB. */
     geo->origin.lat_e7 = -68915000;
@@ -45,7 +45,7 @@ static void make_valid_sample(const GeofenceConfig *geo,
     raw->second = 0U;
 }
 
-static void test_projection_at_origin(void)
+static void test_projection_at_origin()
 {
     GeofenceConfig geo;
     LocalPoint local_position;
@@ -60,7 +60,7 @@ static void test_projection_at_origin(void)
                  "Titik origin diproyeksikan menjadi (0, 0) meter");
 }
 
-static void test_projection_scale(void)
+static void test_projection_scale()
 {
     GeofenceConfig geo;
     GeoPoint point;
@@ -78,7 +78,7 @@ static void test_projection_scale(void)
                  "Perubahan 0,001 derajat menghasilkan jarak lokal yang sesuai");
 }
 
-static void test_projection_round_trip(void)
+static void test_projection_round_trip()
 {
     GeofenceConfig geo;
     GeoPoint original;
@@ -98,11 +98,11 @@ static void test_projection_round_trip(void)
                  "Proyeksi lokal ke geografis mengembalikan koordinat dengan selisih <= 1 E7");
 }
 
-static void test_filter_initialization(void)
+static void test_filter_initialization()
 {
     FilterState state;
 
-    (void)memset(&state, 0x5A, sizeof(state));
+    memset(&state, 0x5A, sizeof(state));
     gps_filter_init(&state);
 
     check_result((state.initialized == 0U) &&
@@ -114,7 +114,7 @@ static void test_filter_initialization(void)
                  "Inisialisasi mengosongkan state dan menetapkan batas 15 m/s");
 }
 
-static void test_first_sample(void)
+static void test_first_sample()
 {
     GeofenceConfig geo;
     FilterState state;
@@ -133,7 +133,7 @@ static void test_first_sample(void)
                  "Sampel valid pertama menjadi seed tanpa ditolak");
 }
 
-static void test_moving_average(void)
+static void test_moving_average()
 {
     GeofenceConfig geo;
     FilterState state;
@@ -154,7 +154,7 @@ static void test_moving_average(void)
                  "Moving Average menghitung rata-rata tiga sampel awal");
 }
 
-static void test_circular_buffer_rollover(void)
+static void test_circular_buffer_rollover()
 {
     GeofenceConfig geo;
     FilterState state;
@@ -175,7 +175,7 @@ static void test_circular_buffer_rollover(void)
                  "Circular buffer menyimpan lima sampel terbaru setelah rollover");
 }
 
-static void test_jump_below_limit_is_accepted(void)
+static void test_jump_below_limit_is_accepted()
 {
     GeofenceConfig geo;
     FilterState state;
@@ -193,7 +193,7 @@ static void test_jump_below_limit_is_accepted(void)
                  "Perpindahan di bawah 15 meter per detik diterima");
 }
 
-static void test_jump_above_limit_is_rejected(void)
+static void test_jump_above_limit_is_rejected()
 {
     GeofenceConfig geo;
     FilterState state;
@@ -216,7 +216,7 @@ static void test_jump_above_limit_is_rejected(void)
                  "Perpindahan di atas 15 meter per detik ditolak");
 }
 
-static void test_filter_continues_after_rejected_jump(void)
+static void test_filter_continues_after_rejected_jump()
 {
     GeofenceConfig geo;
     FilterState state;
@@ -238,7 +238,7 @@ static void test_filter_continues_after_rejected_jump(void)
                  "Sampel normal berikutnya tetap diproses setelah jump ditolak");
 }
 
-static void test_nofix_preserves_filter(void)
+static void test_nofix_preserves_filter()
 {
     GeofenceConfig geo;
     FilterState state;
@@ -261,7 +261,7 @@ static void test_nofix_preserves_filter(void)
                  "FIX_NONE menahan posisi dan hanya menambah nofix_streak");
 }
 
-static void test_corrupt_data_counts_as_nofix(void)
+static void test_corrupt_data_counts_as_nofix()
 {
     GeofenceConfig geo;
     FilterState state;
@@ -281,7 +281,7 @@ static void test_corrupt_data_counts_as_nofix(void)
                  "FIX_CORRUPT diperlakukan sebagai satu sampel tanpa fix");
 }
 
-static void test_nofix_reset_at_ten_seconds(void)
+static void test_nofix_reset_at_ten_seconds()
 {
     GeofenceConfig geo;
     FilterState state;
@@ -309,7 +309,7 @@ static void test_nofix_reset_at_ten_seconds(void)
                  "Filter di-reset saat no-fix mencapai 10 detik");
 }
 
-static void test_first_fix_after_reset(void)
+static void test_first_fix_after_reset()
 {
     GeofenceConfig geo;
     FilterState state;
@@ -336,7 +336,7 @@ static void test_first_fix_after_reset(void)
                  "Fix pertama setelah reset menjadi seed baru");
 }
 
-static void test_velocity_uses_dropout_time(void)
+static void test_velocity_uses_dropout_time()
 {
     GeofenceConfig geo;
     FilterState state;
@@ -359,7 +359,7 @@ static void test_velocity_uses_dropout_time(void)
                  "Velocity gate memakai dt=2 detik setelah satu detik dropout");
 }
 
-static void test_velocity_rejects_jump_after_dropout(void)
+static void test_velocity_rejects_jump_after_dropout()
 {
     GeofenceConfig geo;
     FilterState state;
@@ -380,7 +380,7 @@ static void test_velocity_rejects_jump_after_dropout(void)
                  "Velocity gate menolak 40 meter dalam dua detik");
 }
 
-static void test_zero_speed_setting_uses_default(void)
+static void test_zero_speed_setting_uses_default()
 {
     GeofenceConfig geo;
     FilterState state;
@@ -399,7 +399,7 @@ static void test_zero_speed_setting_uses_default(void)
                  "Nilai batas kecepatan nol kembali memakai default 15 m/s");
 }
 
-static void test_stationary_noise_reduction(void)
+static void test_stationary_noise_reduction()
 {
     static const float noise[] = {
         0.0f, 1.0f, -1.0f, 2.0f, -2.0f,
@@ -443,18 +443,18 @@ static void test_stationary_noise_reduction(void)
                         ((filtered_sum / (float)samples) *
                          (filtered_sum / (float)samples));
 
-    (void)printf("       Varians raw       : %.5f m^2\n", raw_variance);
-    (void)printf("       Varians terfilter : %.5f m^2\n", filtered_variance);
+    printf("       Varians raw       : %.5f m^2\n", raw_variance);
+    printf("       Varians terfilter : %.5f m^2\n", filtered_variance);
 
     check_result((raw_variance > 0.0f) &&
                  (filtered_variance < raw_variance),
                  "Moving Average mengurangi variasi koordinat saat posisi diam");
 }
 
-int main(void)
+int main()
 {
-    (void)printf("Pengujian Subsistem 2 - gps_filter.c\n");
-    (void)printf("=====================================\n");
+    printf("Pengujian Subsistem 2 - gps_filter.c\n");
+    printf("=====================================\n");
 
     test_projection_at_origin();
     test_projection_scale();
@@ -475,9 +475,9 @@ int main(void)
     test_zero_speed_setting_uses_default();
     test_stationary_noise_reduction();
 
-    (void)printf("\nUkuran FilterState pada compiler host: %lu byte\n",
+    printf("\nUkuran FilterState pada compiler host: %lu byte\n",
                  (unsigned long)sizeof(FilterState));
-    (void)printf("Hasil akhir: %u PASS, %u FAIL\n", passed, failed);
+    printf("Hasil akhir: %u PASS, %u FAIL\n", passed, failed);
 
     return (failed == 0U) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
