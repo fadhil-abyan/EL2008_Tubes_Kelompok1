@@ -5,7 +5,7 @@
 
 static GeofenceConfig geo; static FilterState flt; static AlertState alert;
 
-/* Satu detik: buat data GPS dari posisi (x,y) meter, lalu jalankan filter + geofence */
+//buat data GPS dari posisi (x,y) meter, lalu jalankan filter + geofence //
 static void step(float x, float y, uint8_t fix, int t)
 {
     GpsRawData raw; LocalPoint p;
