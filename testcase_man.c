@@ -6,7 +6,7 @@
 static int total = 0;
 static int passed = 0;
 
-/* Helper: membandingkan nilai sebenarnya dengan yang diharapkan */
+//membandingkan nilai sebenarnya dengan yang diharapkan //
 static void check(const char *name, int actual, int expected)
 {
     total++;
@@ -14,7 +14,7 @@ static void check(const char *name, int actual, int expected)
     else printf("[GAGAL] %s (didapat %d, seharusnya %d)\n", name, actual, expected);
 }
 
-/* Helper: mengatur filter palsu seolah-olah teman sudah mengisinya */
+// mengatur filter palsu seolah-olah teman sudah mengisinya //
 static void set_flt(FilterState *f, float x, float y, uint16_t nofix)
 {
     f->initialized = 1;
@@ -34,7 +34,7 @@ int main(void)
     memset(&flt, 0, sizeof(flt));
     geofence_init(&geo, &alert);
 
-    printf("=== TES 1: Titik dalam/luar poligon ===\n");
+    printf(" TES 1: Titik dalam/luar poligon \n");
     geofence_point_in_polygon(&geo, 0.0f, 0.0f, &inside);
     check("Titik tengah (0,0) di dalam", inside, 1);
     geofence_point_in_polygon(&geo, 299.0f, 249.0f, &inside);
@@ -46,19 +46,19 @@ int main(void)
     geofence_point_in_polygon(&geo, 1000.0f, 1000.0f, &inside);
     check("Sangat jauh (1000,1000) di luar", inside, 0);
 
-    printf("\n=== TES 2: Titik di tepi (informasi, tidak dinilai) ===\n");
+    printf("\n TES 2: Titik di tepi (informasi, tidak dinilai) \n");
     geofence_point_in_polygon(&geo, 300.0f, 0.0f, &inside);
     printf("Tepat di tepi kanan (300,0) -> inside = %d\n", inside);
     geofence_point_in_polygon(&geo, -300.0f, 0.0f, &inside);
     printf("Tepat di tepi kiri (-300,0) -> inside = %d\n", inside);
 
-    printf("\n=== TES 3: Bounding box ===\n");
+    printf("\n TES 3: Bounding box \n");
     check("min_x = -300", (int)geo.min_x, -300);
     check("max_x = 300", (int)geo.max_x, 300);
     check("min_y = -250", (int)geo.min_y, -250);
     check("max_y = 250", (int)geo.max_y, 250);
 
-    printf("\n=== TES 4: Keluar kampus (warning K=3, emergency M=5) ===\n");
+    printf("\n TES 4: Keluar kampus (warning K=3, emergency M=5) \n");
     geofence_init(&geo, &alert);
     set_flt(&flt, 0.0f, 0.0f, 0);
     geofence_evaluate(&geo, &flt, FIX_VALID, &alert);
@@ -78,7 +78,7 @@ int main(void)
     check("Emergency: LED menyala terus", led, LED_SOLID);
     check("Emergency: Pin 8 HIGH", pin8, 1);
 
-    printf("\n=== TES 5: Kembali ke dalam kampus ===\n");
+    printf("\n TES 5: Kembali ke dalam kampus \n");
     set_flt(&flt, 0.0f, 0.0f, 0);
     geofence_evaluate(&geo, &flt, FIX_VALID, &alert);
     check("Kembali: status INSIDE", alert.geofence_status, GEO_INSIDE);
@@ -89,7 +89,7 @@ int main(void)
     check("Kembali: LED mati", led, LED_OFF);
     check("Kembali: Pin 8 LOW", pin8, 0);
 
-    printf("\n=== TES 6: Keluar 2 detik lalu masuk (tidak boleh warning) ===\n");
+    printf("\n TES 6: Keluar 2 detik lalu masuk (tidak boleh warning) \n");
     geofence_init(&geo, &alert);
     set_flt(&flt, 400.0f, 0.0f, 0);
     geofence_evaluate(&geo, &flt, FIX_VALID, &alert);
@@ -98,7 +98,7 @@ int main(void)
     geofence_evaluate(&geo, &flt, FIX_VALID, &alert);
     check("Tidak ada warning (false warning dicegah)", alert.warning_active, 0);
 
-    printf("\n=== TES 7: Kehilangan sinyal GPS ===\n");
+    printf("\n TES 7: Kehilangan sinyal GPS \n");
     geofence_init(&geo, &alert);
     set_flt(&flt, 0.0f, 0.0f, 0);
     geofence_evaluate(&geo, &flt, FIX_VALID, &alert);
@@ -110,13 +110,13 @@ int main(void)
     check("Hilang 10 detik: status UNKNOWN", alert.geofence_status, GEO_UNKNOWN);
     check("Hilang 10 detik: tidak ada warning baru", alert.warning_active, 0);
 
-    printf("\n=== TES 8: Filter belum terinisialisasi ===\n");
+    printf("\n TES 8: Filter belum terinisialisasi \n");
     geofence_init(&geo, &alert);
     memset(&flt, 0, sizeof(flt));
     geofence_evaluate(&geo, &flt, FIX_VALID, &alert);
     check("Belum init: status tetap UNKNOWN", alert.geofence_status, GEO_UNKNOWN);
 
-    printf("\n=== TES 9: Mode LED saat WARNING ===\n");
+    printf("\n TES 9: Mode LED saat WARNING \n");
     geofence_init(&geo, &alert);
     set_flt(&flt, 400.0f, 0.0f, 0);
     for (i = 0; i < 3; i++) geofence_evaluate(&geo, &flt, FIX_VALID, &alert);
@@ -124,7 +124,7 @@ int main(void)
     check("Warning: LED berkedip", led, LED_BLINK);
     check("Warning: Pin 8 LOW", pin8, 0);
 
-    printf("\n=== RINGKASAN: %d dari %d tes lulus ===\n", passed, total);
+    printf("\n RINGKASAN: %d dari %d tes lulus \n", passed, total);
     printf("Ukuran GeofenceConfig = %d byte, AlertState = %d byte\n",
            (int)sizeof(GeofenceConfig), (int)sizeof(AlertState));
     return (passed == total) ? 0 : 1;
