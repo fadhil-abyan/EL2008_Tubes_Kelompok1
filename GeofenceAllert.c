@@ -2,27 +2,30 @@
 #include "GeofenceAllert.h"
 
 // Poligon SEMENTARA (meter dari titik acuan ITB). Ganti dengan titik asli. 
-#define NUM_DEFAULT_VERTICES 4U
-static const float default_x[NUM_DEFAULT_VERTICES] = { -300.0f,  300.0f, 300.0f, -300.0f };
-static const float default_y[NUM_DEFAULT_VERTICES] = { -250.0f, -250.0f, 250.0f,  250.0f };
-
+#define NUM_DEFAULT_VERTICES 12U // inisialisasi poligon persegi dengan 4 titik sudut (unsigned)
+static const float default_x[NUM_DEFAULT_VERTICES] = { -232.1f, -22.1f, 198.9f, 232.1f, 243.1f, 210.0f, 121.6f, -44.2f, -221.0f, -265.2f, -276.3f, -254.2f }; // daftar koordinat X
+static const float default_y[NUM_DEFAULT_VERTICES] = { -199.0f, -210.1f, -199.0f, -33.2f, 143.7f, 320.7f, 420.2f, 431.2f, 398.1f, 221.1f, 33.2f, -99.5f }; // daftar koordinat Y
+// - FUNGSI INISIALISASI AWAL GEOFENCE - 
 void geofence_init(GeofenceConfig *geo, AlertState *alert)
 {
     uint8_t i;
 
-    geo->origin.lat_e7 = -68915000L;   // -6.8915 derajat 
-    geo->origin.lon_e7 = 1076107000L;  // 107.6107 derajat 
+    // titik koordinat lokasi di ITB sebagai acuan lokasi didalam ITB
+    geo->origin.lat_e7 = -68915000L;   // -6.8915 derajat (garis lintang)
+    geo->origin.lon_e7 = 1076107000L;  // 107.6107 derajat (garis bujur)
     geo->cos_lat0 = 0.99278f;          // cos(6.8915 derajat) = 0.992775 
+
     geo->num_vertices = NUM_DEFAULT_VERTICES;
 
-    for (i = 0; i < NUM_DEFAULT_VERTICES; i++) {
+    for (i = 0; i < NUM_DEFAULT_VERTICES; i++) { // looping untuk memetakan sudut 
         geo->vertices[i].x_m = default_x[i];
         geo->vertices[i].y_m = default_y[i];
     }
 
-    // Bounding box: mulai dari titik pertama, lalu cari min/max 
-    geo->min_x = geo->max_x = geo->vertices[0].x_m;
-    geo->min_y = geo->max_y = geo->vertices[0].y_m;
+    // - lapisan luar poligon : berbentuk persegi  - 
+    geo->min_x = geo->max_x = geo->vertices[0].x_m; // deklarasi max = min = -300
+    geo->min_y = geo->max_y = geo->vertices[0].y_m; // deklarasi max = min = -250
+
     for (i = 1; i < geo->num_vertices; i++) {
         if (geo->vertices[i].x_m < geo->min_x) geo->min_x = geo->vertices[i].x_m;
         if (geo->vertices[i].x_m > geo->max_x) geo->max_x = geo->vertices[i].x_m;
@@ -30,12 +33,12 @@ void geofence_init(GeofenceConfig *geo, AlertState *alert)
         if (geo->vertices[i].y_m > geo->max_y) geo->max_y = geo->vertices[i].y_m;
     }
 
-    alert->geofence_status    = GEO_UNKNOWN;
+    alert->geofence_status    = GEO_UNKNOWN; // status jika belum ada pembacaan di GPS
     alert->outside_streak     = 0;
-    alert->warning_threshold  = WARNING_K;
+    alert->warning_threshold  = WARNING_K;  
     alert->emergency_threshold = EMERGENCY_M;
-    alert->warning_active     = 0;
-    alert->emergency_trigger  = 0;
+    alert->warning_active     = 0; // warning mati
+    alert->emergency_trigger  = 0; // emergency mati
 }
 
 void geofence_point_in_polygon(const GeofenceConfig *geo,
