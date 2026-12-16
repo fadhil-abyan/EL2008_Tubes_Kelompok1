@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="680">
+  <defs><clipPath id="clip"><rect x="50.0" y="55.0" width="800.0" height="545.0"/></clipPath></defs>
+  <rect width="100%" height="100%" fill="#f8fafc"/>
+  <text x="50.0" y="34" font-family="sans-serif" font-size="18" font-weight="bold" fill="#0f172a">tes_dekat_batas.nmea</text>
+  <rect x="50.0" y="55.0" width="800.0" height="545.0" fill="#ffffff" stroke="#94a3b8"/>
+  <rect x="243.3" y="107.7" width="413.5" height="439.5" fill="none" stroke="#94a3b8" stroke-dasharray="6,4"/>
+  <polygon points="253.9,535.7 292.2,547.3 446.9,544.6 562.5,540.1 614.1,476.1 607.8,391.6 635.4,298.1 646.1,195.8 656.7,162.0 651.4,140.7 547.4,107.7 440.7,108.6 350.8,113.1 264.6,117.5 249.5,164.7 243.3,400.5 " fill="#10b981" fill-opacity="0.14" stroke="#059669" stroke-width="2"/>
+  <g clip-path="url(#clip)">
+    <circle cx="414.7" cy="540.9" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="416.5" cy="540.0" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="418.4" cy="541.5" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="420.2" cy="541.5" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="422.1" cy="540.0" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="423.9" cy="540.9" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="425.8" cy="541.8" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="427.6" cy="540.3" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="429.5" cy="547.3" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="431.3" cy="547.3" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="433.3" cy="540.7" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="435.0" cy="540.0" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="437.0" cy="541.6" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="438.7" cy="541.3" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="440.7" cy="540.0" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="442.4" cy="541.0" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="444.4" cy="541.8" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="446.1" cy="540.1" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="448.1" cy="540.6" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="449.8" cy="547.3" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="451.8" cy="540.6" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="453.6" cy="540.1" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="455.5" cy="541.6" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="457.3" cy="541.2" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="459.2" cy="540.0" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="461.0" cy="541.2" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="462.7" cy="541.6" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="464.7" cy="547.3" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="466.5" cy="547.3" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="468.4" cy="541.8" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="470.2" cy="540.4" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="472.1" cy="540.1" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="473.9" cy="541.8" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="475.8" cy="541.0" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <circle cx="477.6" cy="540.0" r="2.6" fill="#64748b" fill-opacity="0.55"/>
+    <polyline fill="none" stroke="#2563eb" stroke-width="2.2" points="414.7,540.9 415.6,540.4 416.6,540.8 417.5,541.0 418.4,540.8 420.2,540.8 422.1,541.1 423.9,540.9 425.8,542.0 427.7,543.5 429.5,543.5 431.4,543.1 433.2,543.4 435.1,542.2 436.9,540.7 438.8,540.8 440.6,541.1 442.5,540.9 444.3,540.7 446.2,542.2 448.0,542.1 449.9,541.7 451.8,542.0 453.6,542.2 455.5,540.7 457.3,540.8 459.1,541.1 461.0,542.2 462.8,543.5 464.6,543.8 466.5,543.7 468.3,543.4 470.2,542.3 472.1,541.0 473.9,540.7 "/>
+  </g>
+  <g font-family="sans-serif" font-size="12" fill="#1e293b">
+    <rect x="50" y="625.0" width="14" height="10" fill="#10b981" fill-opacity="0.2" stroke="#059669"/>
+    <text x="70" y="634.0">Poligon ITB</text>
+    <circle cx="170" cy="630.0" r="3.5" fill="#64748b"/>
+    <text x="180" y="634.0">Raw GPS</text>
+    <line x1="260" y1="630.0" x2="280" y2="630.0" stroke="#2563eb" stroke-width="2.5"/>
+    <text x="286" y="634.0">Terfilter</text>
+    <path d="M365,626.0 L373,634.0 M365,634.0 L373,626.0" stroke="#9333ea" stroke-width="2"/>
+    <text x="380" y="634.0">Jump Ditolak</text>
+    <circle cx="490" cy="630.0" r="4.5" fill="#f59e0b"/>
+    <text x="500" y="634.0">WARNING</text>
+    <circle cx="590" cy="630.0" r="5.0" fill="#dc2626"/>
+    <text x="600" y="634.0">EMERGENCY</text>
+    <text x="715" y="634.0" fill="#64748b">Skala 1:1 (meter)</text>
+  </g>
+</svg>

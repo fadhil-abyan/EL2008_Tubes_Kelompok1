@@ -1,0 +1,37 @@
+./pc_app verify tes_stasioner.nmea       hasil_stasioner.csv       plot_stasioner.svg       config_polygon.txt
+
+=== RINGKASAN EVALUASI (hasil_stasioner.csv) ===
+Total=40 | VALID=40 | NO-FIX=0 | CORRUPT=0 | Jump=0 | SkipCSV=0
+Sebaran RMS : Raw = 3.249 m | Terfilter = 0.812 m | Reduksi = 75.0%
+Geofence    : INSIDE=40 | OUTSIDE=0 | UNKNOWN=0
+Alert       : WARNING=0 sampel | EMERGENCY=0 sampel
+Memori Inti : Host PC = 412 B | AVR 8-bit = 407 B (19.9% dari 2048 B SRAM Uno)
+Plot SVG    : plot_stasioner.svg (OK)
+./pc_app verify tes_dekat_batas.nmea     hasil_dekat_batas.csv     plot_dekat_batas.svg     config_polygon.txt
+
+=== RINGKASAN EVALUASI (hasil_dekat_batas.csv) ===
+Total=35 | VALID=35 | NO-FIX=0 | CORRUPT=0 | Jump=0 | SkipCSV=0
+Sebaran RMS : Raw = 23.399 m | Terfilter = 22.759 m | Reduksi = 2.7%
+Geofence    : INSIDE=35 | OUTSIDE=0 | UNKNOWN=0
+Alert       : WARNING=0 sampel | EMERGENCY=0 sampel
+Memori Inti : Host PC = 412 B | AVR 8-bit = 407 B (19.9% dari 2048 B SRAM Uno)
+Plot SVG    : plot_dekat_batas.svg (OK)
+./pc_app verify tes_melintasi_batas.nmea hasil_melintasi_batas.csv plot_melintasi_batas.svg config_polygon.txt
+
+=== RINGKASAN EVALUASI (hasil_melintasi_batas.csv) ===
+Total=42 | VALID=42 | NO-FIX=0 | CORRUPT=0 | Jump=0 | SkipCSV=0
+Sebaran RMS : Raw = 33.913 m | Terfilter = 35.613 m | Reduksi = -5.0%
+Geofence    : INSIDE=18 | OUTSIDE=24 | UNKNOWN=0
+Alert       : WARNING=22 sampel | EMERGENCY=20 sampel
+Delay Deteksi (dari GEO_OUTSIDE #1): WARNING = 2 dtk | EMERGENCY = 4 dtk
+Memori Inti : Host PC = 412 B | AVR 8-bit = 407 B (19.9% dari 2048 B SRAM Uno)
+Plot SVG    : plot_melintasi_batas.svg (OK)
+./pc_app verify tes_data_rusak.nmea      hasil_data_rusak.csv      plot_data_rusak.svg      config_polygon.txt
+
+=== RINGKASAN EVALUASI (hasil_data_rusak.csv) ===
+Total=42 | VALID=25 | NO-FIX=14 | CORRUPT=3 | Jump=2 | SkipCSV=0
+Sebaran RMS : Raw = 136.643 m | Terfilter = 72.620 m | Reduksi = 46.9%
+Geofence    : INSIDE=39 | OUTSIDE=0 | UNKNOWN=3
+Alert       : WARNING=0 sampel | EMERGENCY=0 sampel
+Memori Inti : Host PC = 412 B | AVR 8-bit = 407 B (19.9% dari 2048 B SRAM Uno)
+Plot SVG    : plot_data_rusak.svg (OK)
