@@ -32,12 +32,7 @@ void geofence_init(GeofenceConfig *geo, AlertState *alert){
     geo->origin.lat_e7 = ORIGIN_LAT_E7;
     geo->origin.lon_e7 = ORIGIN_LON_E7;
     gps_filter_prepare_projection(geo); //memanggil fungsi untuk mengubah koordinat ke meter 
-
-    // // titik koordinat lokasi di ITB sebagai acuan lokasi didalam ITB
-    // geo->origin.lat_e7 = -68915000L;   // -6.8915 derajat (garis lintang)
-    // geo->origin.lon_e7 = 1076107000L;  // 107.6107 derajat (garis bujur)
-    // geo->cos_lat0 = 0.99278f;          // cos(6.8915 derajat) = 0.992775 
-
+    
     geo->num_vertices = NUM_DEFAULT_VERTICES;
 
     for (i = 0U; i < NUM_DEFAULT_VERTICES; i++) {
