@@ -10,16 +10,12 @@
 #include <string.h>
 
 /*
- * Subsistem 4.0 (Program Komputer Pendukung & Test Harness - Anggota 4).
- * Standar C99 murni, seluruh fungsi selain main() bertipe void, tanpa malloc.
- *
- * Cara pakai:
- *   ./pc_app live   <input_csv>  <output_csv> <output_svg> [config_polygon.txt]
- *   ./pc_app verify <input_nmea> <output_csv> <output_svg> [config_polygon.txt]
+./pc_app plot   <input_csv>  <output_csv> <output_svg> [config_polygon.txt]
+./pc_app verify <input_nmea> <output_csv> <output_svg> [config_polygon.txt]
  */
 
 #define PC_LINE_LEN          256U
-#define AVR_TOTAL_SRAM_BYTES 2048U /* Total SRAM ATmega328P (Arduino Uno R3) */
+#define AVR_TOTAL_SRAM_BYTES 2048U 
 
 typedef struct {
     float   max_speed_mps;
@@ -32,7 +28,6 @@ static void deg_to_e7(double deg, int32_t *out_e7) {
     *out_e7 = (s >= 0.0) ? (int32_t)(s + 0.5) : (int32_t)(s - 0.5);
 }
 
-/* Menghitung bounding box (min_x..max_y) dari daftar titik sudut poligon. */
 static void compute_bounds(GeofenceConfig *geo) {
     uint8_t i;
     if (geo->num_vertices == 0U) { return; }
@@ -47,7 +42,6 @@ static void compute_bounds(GeofenceConfig *geo) {
     }
 }
 
-/* Memuat poligon Kampus Ganesha & parameter opsional dari config_polygon.txt. */
 static void load_config(const char *path, GeofenceConfig *geo, AppParams *prm) {
     FILE      *fp;
     char       line[PC_LINE_LEN];
@@ -106,8 +100,8 @@ static void load_config(const char *path, GeofenceConfig *geo, AppParams *prm) {
     compute_bounds(geo);
 }
 
-/* Mode 1 (live): Impor & sanitasi file CSV rekaman Arduino (Serial Monitor / Android OTG). */
-static void run_mode_live(const char *in_csv, const char *out_csv, uint32_t *out_skipped) {
+/* Mode 1 (plot): Impor & sanitasi file CSV hasil rekaman Arduino (Serial Monitor). */
+static void run_mode_plot(const char *in_csv, const char *out_csv, uint32_t *out_skipped) {
     FILE     *fin = fopen(in_csv, "r");
     FILE     *fout;
     char      line[PC_LINE_LEN];
@@ -207,7 +201,6 @@ static void run_mode_verify(const char *in_nmea, const char *out_csv,
     fclose(fout);
 }
 
-/* Evaluasi metrik kinerja 2-pass dari CSV + cetak tabel ukuran memori struct. */
 static void print_evaluation(const char *csv_path, const GeofenceConfig *geo, uint32_t skipped) {
     FILE     *fp = fopen(csv_path, "r");
     char      line[PC_LINE_LEN];
@@ -223,7 +216,6 @@ static void print_evaluation(const char *csv_path, const GeofenceConfig *geo, ui
 
     if (fp == NULL) { return; }
 
-    /* Pass 1: Hitung status, delay deteksi, dan jumlah koordinat untuk rata-rata */
     while (fgets(line, (int)sizeof(line), fp) != NULL) {
         telemetry_parse_csv_line(line, &rec, &ok);
         if (ok == 0U) { continue; }
@@ -263,7 +255,6 @@ static void print_evaluation(const char *csv_path, const GeofenceConfig *geo, ui
         }
     }
 
-    /* Pass 2: Hitung varians dan radius RMS mentah vs terfilter (meter) */
     if (valid > 1U) {
         double mrx = srx / (double)valid, mry = sry / (double)valid;
         double mfx = sfx / (double)valid, mfy = sfy / (double)valid;
@@ -302,7 +293,6 @@ static void print_evaluation(const char *csv_path, const GeofenceConfig *geo, ui
         printf("\n");
     }
 
-    /* Evaluasi memori: sizeof host PC vs kalkulasi AVR 8-bit tanpa padding (407 B inti) */
     {
         size_t pc_core = sizeof(NmeaBuffer) + sizeof(GpsRawData) + sizeof(FilterState) +
                          sizeof(GeofenceConfig) + sizeof(AlertState) + sizeof(LogRecord);
@@ -323,19 +313,19 @@ int main(int argc, char *argv[]) {
     uint8_t        svg_ok = 0U;
 
     if (argc < 5) {
-        printf("Penggunaan: %s <live|verify> <input> <output.csv> <plot.svg> [config_polygon.txt]\n",
+        printf("Penggunaan: %s <plot|verify> <input> <output.csv> <plot.svg> [config_polygon.txt]\n",
                argv[0]);
         return 1;
     }
 
     load_config(cfg_path, &geo, &prm);
 
-    if (strcmp(argv[1], "live") == 0) {
-        run_mode_live(argv[2], argv[3], &skipped);
+    if (strcmp(argv[1], "plot") == 0) {
+        run_mode_plot(argv[2], argv[3], &skipped);
     } else if (strcmp(argv[1], "verify") == 0) {
         run_mode_verify(argv[2], argv[3], &geo, &prm);
     } else {
-        fprintf(stderr, "[ERROR] Mode tidak dikenal '%s' (gunakan 'live' atau 'verify').\n", argv[1]);
+        fprintf(stderr, "[ERROR] Mode tidak dikenal '%s' (gunakan 'plot' atau 'verify').\n", argv[1]);
         return 1;
     }
 
