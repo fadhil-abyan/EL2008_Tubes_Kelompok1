@@ -5,10 +5,6 @@
 
 #include <stdio.h>
 
-/*
- * Dimensi kanvas SVG (900 x 680 px): pas untuk laporan A4 dan slide presentasi,
- * dengan margin 12% agar poligon dan lintasan tidak menempel bingkai.
- */
 #define SVG_CANVAS_W    900.0f
 #define SVG_CANVAS_H    680.0f
 #define SVG_AREA_X      50.0f
@@ -21,18 +17,16 @@
 typedef struct {
     float min_x, max_x;
     float min_y, max_y;
-    float scale;    /* piksel per meter (sama untuk X dan Y -> skala 1:1) */
-    float offset_x; /* posisi piksel X untuk min_x */
-    float offset_y; /* posisi piksel Y untuk min_y (sumbu Y SVG ke bawah) */
+    float scale;
+    float offset_x;
+    float offset_y;
 } SvgView;
 
-/* Mengubah koordinat meter lokal (x_m, y_m) ke koordinat piksel SVG (sx, sy). */
 static void to_svg(const SvgView *v, float x_m, float y_m, float *sx, float *sy) {
     *sx = v->offset_x + ((x_m - v->min_x) * v->scale);
     *sy = v->offset_y - ((y_m - v->min_y) * v->scale);
 }
 
-/* Memperluas batas viewport dengan satu titik meter lokal. */
 static void expand_bounds(SvgView *v, float x_m, float y_m, uint8_t *has_bounds) {
     if (*has_bounds == 0U) {
         v->min_x = v->max_x = x_m;
@@ -46,7 +40,7 @@ static void expand_bounds(SvgView *v, float x_m, float y_m, uint8_t *has_bounds)
     }
 }
 
-/* Pass 1: Hitung skala 1:1 dari poligon + titik valid non-jump (tanpa malloc). */
+/* Hitung viewport skala 1:1 dari poligon dan titik valid non-jump */
 static void compute_view(FILE *fp, const GeofenceConfig *geo, SvgView *v) {
     char      line[SVG_LINE_LEN];
     LogRecord rec;
@@ -67,7 +61,6 @@ static void compute_view(FILE *fp, const GeofenceConfig *geo, SvgView *v) {
             LocalPoint xy;
             gps_filter_project_to_local(&rec.filtered_pos, geo, &xy);
             expand_bounds(v, xy.x_m, xy.y_m, &has_b);
-            /* Abaikan titik jump saat auto-zoom agar lompatan jauh tidak mengecilkan peta */
             if (rec.jump_rejected == 0U) {
                 gps_filter_project_to_local(&rec.raw_pos, geo, &xy);
                 expand_bounds(v, xy.x_m, xy.y_m, &has_b);
@@ -91,7 +84,6 @@ static void compute_view(FILE *fp, const GeofenceConfig *geo, SvgView *v) {
     v->offset_y = SVG_AREA_Y + SVG_AREA_H - (0.5f * (SVG_AREA_H - (span_y * v->scale)));
 }
 
-/* Menggambar bounding box (putus-putus) dan poligon batas Kampus Ganesha. */
 static void draw_geofence(FILE *out, const SvgView *v, const GeofenceConfig *geo) {
     float   x1, y1, x2, y2, sx, sy;
     uint8_t i;
@@ -113,13 +105,12 @@ static void draw_geofence(FILE *out, const SvgView *v, const GeofenceConfig *geo
     fprintf(out, "\" fill=\"#10b981\" fill-opacity=\"0.14\" stroke=\"#059669\" stroke-width=\"2\"/>\n");
 }
 
-/* Pass 2 & 3: Gambar titik mentah, lintasan terfilter, dan penanda jump/warning/emergency. */
 static void draw_tracks(FILE *csv, FILE *out, const SvgView *v, const GeofenceConfig *geo) {
     char      line[SVG_LINE_LEN];
     LogRecord rec;
     uint8_t   ok = 0U, in_seg = 0U;
 
-    /* Titik GPS mentah (abu-abu) & jump ditolak (silang ungu) */
+    /* Titik raw GPS dan jump ditolak */
     fprintf(out, "  <g clip-path=\"url(#clip)\">\n");
     rewind(csv);
     while (fgets(line, (int)sizeof(line), csv) != NULL) {
@@ -138,7 +129,7 @@ static void draw_tracks(FILE *csv, FILE *out, const SvgView *v, const GeofenceCo
         }
     }
 
-    /* Polyline lintasan terfilter (biru) */
+    /* Lintasan terfilter */
     rewind(csv);
     while (fgets(line, (int)sizeof(line), csv) != NULL) {
         telemetry_parse_csv_line(line, &rec, &ok);
@@ -161,7 +152,7 @@ static void draw_tracks(FILE *csv, FILE *out, const SvgView *v, const GeofenceCo
     }
     if (in_seg != 0U) { fprintf(out, "\"/>\n"); }
 
-    /* Penanda titik WARNING (oranye) & EMERGENCY (merah) */
+    /* Penanda WARNING dan EMERGENCY */
     rewind(csv);
     while (fgets(line, (int)sizeof(line), csv) != NULL) {
         telemetry_parse_csv_line(line, &rec, &ok);
@@ -181,7 +172,6 @@ static void draw_tracks(FILE *csv, FILE *out, const SvgView *v, const GeofenceCo
     fprintf(out, "  </g>\n");
 }
 
-/* Menggambar baris legenda ringkas di bawah area plot. */
 static void draw_legend(FILE *out) {
     float y = SVG_AREA_Y + SVG_AREA_H + 34.0f;
     fprintf(out, "  <g font-family=\"sans-serif\" font-size=\"12\" fill=\"#1e293b\">\n");

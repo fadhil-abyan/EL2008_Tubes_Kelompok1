@@ -1,5 +1,4 @@
-# SCENARIO=general
-# Skenario 3: Uji Data Rusak, Lompatan Koordinat (>15 m/s), dan Kehilangan Fix (Singkat & >=10 dtk)
+# Uji data rusak, coordinate jump, dan no-fix
 $GPGGA,080001.00,0653.4360,S,10736.6300,E,1,08,1.1,760.0,M,10.0,M,,*77
 $GPRMC,080001.00,A,0653.4306,S,10736.6300,E,5.00,0.00,131226,,,A*4D
 $GPGGA,080002.00,0653.4360,S,10736.6300,E,1,08,1.1,760.0,M,10.0,M,,*74

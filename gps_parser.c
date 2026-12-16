@@ -1,21 +1,11 @@
-/* gps_parser.c - Subsistem 1: Akuisisi & Validasi NMEA (Anggota 1)
- * C murni, tanpa malloc, tanpa float, semua fungsi bertipe void. */
 #include <string.h>
 #include "gps_parser.h"
 
-/* [ASUMSI 3] Penyaringan header dilakukan di sini (bukan di loop utama
- * seperti gambaran flowchart 7.1), dan hanya $GPRMC yang diterima.
- * Jika modul ternyata mengirim $GNRMC, bagian ini harus diubah. */
-#define RMC_HEADER     "$GPRMC,"
-#define RMC_HEADER_LEN 7U       /* jumlah karakter "$GPRMC," */
-
-/* 5 digit desimal menit: sesuai keluaran u-blox (ddmm.mmmmm),
- * resolusinya sekitar 1,9 cm. */
+#define RMC_HEADER      "$GPRMC,"
+#define RMC_HEADER_LEN  7U
 #define MIN_FRAC_DIGITS 5U
-#define MIN_SCALE       ((uint32_t)100000)   /* 10^5 */
-#define DEG_SCALE       ((uint32_t)10000000) /* 10^7, format GeoPoint */
-
-/* ---------------- Penerimaan karakter ---------------- */
+#define MIN_SCALE       ((uint32_t)100000)
+#define DEG_SCALE       ((uint32_t)10000000)
 
 void gps_buffer_init(NmeaBuffer *buf)
 {
@@ -29,31 +19,25 @@ void gps_feed_char(NmeaBuffer *buf, char ch, uint8_t *sentence_ready)
     *sentence_ready = 0U;
 
     if (ch == '$') {
-        /* '$' selalu memulai kalimat baru.
-         * [ASUMSI 4] Kalimat sebelumnya yang belum selesai dibuang
-         * diam-diam (tidak dilaporkan sebagai FIX_CORRUPT). */
         buf->buffer[0] = ch;
         buf->idx = 1U;
         buf->overflow_flag = 0U;
     } else if (buf->idx == 0U) {
-        /* belum ada '$', abaikan */
+        /* abaikan karakter sebelum '$' */
     } else if (ch == '\r' || ch == '\n') {
         buf->buffer[buf->idx] = '\0';
-        /* [ASUMSI 5] Baris yang overflow dan baris non-RMC dibuang. */
         if (buf->overflow_flag == 0U &&
             strncmp(buf->buffer, RMC_HEADER, RMC_HEADER_LEN) == 0) {
             *sentence_ready = 1U;
         }
         buf->idx = 0U;
     } else if (buf->idx < NMEA_MAX_LEN - 1U) {
-        buf->buffer[buf->idx] = ch;   /* sisakan 1 byte untuk '\0' */
+        buf->buffer[buf->idx] = ch;
         buf->idx++;
     } else {
         buf->overflow_flag = 1U;
     }
 }
-
-/* ---------------- Fungsi bantu ---------------- */
 
 static void hex_value(char c, uint8_t *value, uint8_t *ok)
 {
@@ -70,7 +54,7 @@ static void hex_value(char c, uint8_t *value, uint8_t *ok)
     }
 }
 
-/* Checksum NMEA: XOR semua karakter di antara '$' dan '*'. */
+/* XOR checksum antara '$' dan '*' */
 static void verify_checksum(const char *s, uint8_t *ok)
 {
     uint8_t sum = 0U;
@@ -93,7 +77,7 @@ static void verify_checksum(const char *s, uint8_t *ok)
     }
     hex_value(s[i + 1U], &high, &high_ok);
     if (high_ok == 0U) {
-        return;   /* jangan baca lewat akhir string */
+        return;
     }
     hex_value(s[i + 2U], &low, &low_ok);
     if (low_ok == 0U || s[i + 3U] != '\0') {
@@ -104,8 +88,7 @@ static void verify_checksum(const char *s, uint8_t *ok)
     }
 }
 
-/* Ambil field ke-n (dipisah koma, field 0 = "$GPRMC").
- * *start = NULL jika field tidak ada. */
+/* Ambil field NMEA ke-n */
 static void get_field(const char *s, uint8_t n,
                       const char **start, uint8_t *len)
 {
@@ -130,7 +113,6 @@ static void get_field(const char *s, uint8_t n,
     *len = length;
 }
 
-/* Ubah tepat n digit menjadi bilangan bulat. */
 static void parse_digits(const char *s, uint8_t n,
                          uint32_t *value, uint8_t *ok)
 {
@@ -147,8 +129,7 @@ static void parse_digits(const char *s, uint8_t n,
     *ok = 1U;
 }
 
-/* Waktu UTC format hhmmss atau hhmmss.ss (pecahan detik diabaikan,
- * karena data 1 Hz). */
+/* Parse UTC hhmmss[.ss] */
 static void parse_time(const char *f, uint8_t len,
                        GpsRawData *out, uint8_t *ok)
 {
@@ -176,8 +157,7 @@ static void parse_time(const char *f, uint8_t len,
     *ok = 1U;
 }
 
-/* Ubah (d)ddmm.mmmmm + arah menjadi derajat x 10^7 (bilangan bulat).
- * deg_digits: 2 untuk lintang, 3 untuk bujur. */
+/* Konversi ddmm.mmmmm ke fixed-point derajat x10^7 */
 static void parse_coord(const char *f, uint8_t len,
                         const char *hemi, uint8_t hemi_len,
                         uint8_t deg_digits, char pos, char neg,
@@ -215,7 +195,7 @@ static void parse_coord(const char *f, uint8_t len,
             used++;
         }
     }
-    while (used < MIN_FRAC_DIGITS) {   /* mis. 4 desimal -> 5 desimal */
+    while (used < MIN_FRAC_DIGITS) {
         min_frac *= 10UL;
         used++;
     }
@@ -223,14 +203,10 @@ static void parse_coord(const char *f, uint8_t len,
     if (min_int > 59UL || deg > max_deg || (deg == max_deg && min_e5 != 0UL)) {
         return;
     }
-    /* derajat_e7 = deg*10^7 + min_e5*100/60, +30 untuk pembulatan.
-     * Nilai maksimum muat di 32-bit. */
     result = (deg * DEG_SCALE) + ((min_e5 * (uint32_t)100 + (uint32_t)30) / (uint32_t)60);
     *out_e7 = (hemi[0] == neg) ? -(int32_t)result : (int32_t)result;
     *ok = 1U;
 }
-
-/* ---------------- Parsing $GPRMC ---------------- */
 
 static void clear_raw(GpsRawData *out)
 {
@@ -255,8 +231,6 @@ void gps_parse_rmc(const char *sentence, GpsRawData *out_raw)
     uint8_t ok = 0U;
     uint8_t ok_lon = 0U;
 
-    /* [ASUMSI 6] Jika data tidak valid (no-fix atau korup), lat/lon = 0.
-     * Subsistem lain WAJIB cek fix_status sebelum memakai posisi. */
     clear_raw(out_raw);
     clear_raw(&tmp);
 
@@ -272,10 +246,9 @@ void gps_parse_rmc(const char *sentence, GpsRawData *out_raw)
     get_field(sentence, 5U, &f_lon, &n_lon);
     get_field(sentence, 6U, &f_ew, &n_ew);
     if (f_ew == NULL || n_status != 1U) {
-        return;   /* field kurang */
+        return;
     }
 
-    /* [ASUMSI 7] Saat no-fix, waktu boleh kosong (diisi 0). */
     if (n_time != 0U) {
         parse_time(f_time, n_time, &tmp, &ok);
         if (ok == 0U) {
@@ -298,5 +271,5 @@ void gps_parse_rmc(const char *sentence, GpsRawData *out_raw)
         return;
     }
 
-    *out_raw = tmp;   /* salin hanya jika seluruh pemeriksaan lolos */
+    *out_raw = tmp;
 }

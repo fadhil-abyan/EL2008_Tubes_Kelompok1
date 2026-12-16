@@ -34,7 +34,6 @@ static void get_cos_latitude(const GeofenceConfig *geo, float *cos_latitude)
     }
 }
 
-// Mengosongkan jendela moving average setelah no-fix terlalu lama
 static void reset_window(FilterState *state)
 {
     uint8_t i;
@@ -53,7 +52,6 @@ static void reset_window(FilterState *state)
     state->initialized = 0U;
 }
 
-// Memasukkan satu sampel ke circular buffer berukuran 5
 static void add_sample(FilterState *state, const LocalPoint *sample)
 {
     if ((state == NULL)||(sample == NULL)){
@@ -72,7 +70,6 @@ static void add_sample(FilterState *state, const LocalPoint *sample)
     }
 }
 
-// Menghitung rata-rata sampel yang tersimpan
 static void calculate_average(const FilterState *state, LocalPoint *average)
 {
     uint8_t i;
@@ -99,7 +96,6 @@ static void calculate_average(const FilterState *state, LocalPoint *average)
     average->y_m = sum_y / (float)state->count;
 }
 
-// Pembulatan int32_t
 static void round_to_i32(float value, int32_t *result)
 {
     float rounded;
@@ -127,7 +123,6 @@ static void round_to_i32(float value, int32_t *result)
     *result = (int32_t)rounded;
 }
 
-// Menambahkan offset ke koordinat asal sambil menjaga batas int32_t
 static void add_i32_safely(int32_t origin, int32_t offset, int32_t *result)
 {
     int64_t sum;
@@ -183,7 +178,6 @@ void gps_filter_project_to_local(const GeoPoint *geo_point,
 
     get_cos_latitude(geo, &cos_latitude);
 
-    // Pengurangan dalam int64_t agar tidak terjadi overflow
     latitude_difference = (int64_t)geo_point->lat_e7 -
                           (int64_t)geo->origin.lat_e7;
     longitude_difference = (int64_t)geo_point->lon_e7 -
@@ -234,7 +228,6 @@ void gps_filter_project_to_geo(const LocalPoint *local_point,
     round_to_i32(latitude_offset, &latitude_e7);
     round_to_i32(longitude_offset, &longitude_e7);
 
-    // Origin tetap integer; hanya selisih koordinat yang dikonversi ke float
     add_i32_safely(geo->origin.lat_e7, latitude_e7, &geo_point->lat_e7);
     add_i32_safely(geo->origin.lon_e7, longitude_e7, &geo_point->lon_e7);
 }
@@ -275,10 +268,8 @@ void filter_update(FilterState *state,
         return;
     }
 
-    // Status jump hanya berlaku untuk sampel yang sedang diproses
     state->jump_rejected = 0U;
 
-    // FIX_NONE dan FIX_CORRUPT sama-sama berarti tidak ada posisi valid
     if (raw->fix_status != (uint8_t)FIX_VALID){
         if (state->nofix_streak < UINT16_MAX){
             state->nofix_streak++;
@@ -291,13 +282,12 @@ void filter_update(FilterState *state,
         return;
     }
 
-    // GPS bekerja pada 1 Hz: gap = jumlah no-fix + sampel valid sekarang
     elapsed_seconds = (uint32_t)state->nofix_streak + 1U;
     state->nofix_streak = 0U;
 
     gps_filter_project_to_local(&raw->raw_pos, geo, &current_position);
 
-    // Sampel valid pertama menjadi titik awal filter
+    /* Seed sampel valid pertama */
     if (state->initialized == 0U){
         reset_window(state);
         add_sample(state, &current_position);
@@ -314,24 +304,23 @@ void filter_update(FilterState *state,
     difference_x = current_position.x_m - state->last_valid_xy.x_m;
     difference_y = current_position.y_m - state->last_valid_xy.y_m;
 
-    // Batas kecepatan diambil dari state filter
     speed_limit = state->max_speed_mps;
 
     if (!(speed_limit > 0.0f)){
         speed_limit = GPS_FILTER_SPEED_LIMIT_MPS;
     }
 
+    /* Velocity gate */
     maximum_distance = speed_limit * (float)elapsed_seconds;
     distance_squared = (difference_x * difference_x) +
                        (difference_y * difference_y);
 
-    // Menolak sampel jika kecepatannya melebihi batas yang ditentukan
     if (distance_squared > (maximum_distance * maximum_distance)){
         state->jump_rejected = 1U;
         return;
     }
 
-    // Sampel yang lolos velocity gate masuk ke jendela Moving Average
+    /* Update moving average */
     state->last_valid_xy = current_position;
     add_sample(state, &current_position);
     calculate_average(state, &average_position);

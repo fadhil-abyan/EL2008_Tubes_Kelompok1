@@ -2,7 +2,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="680">
   <defs><clipPath id="clip"><rect x="50.0" y="55.0" width="800.0" height="545.0"/></clipPath></defs>
   <rect width="100%" height="100%" fill="#f8fafc"/>
-  <text x="50.0" y="34" font-family="sans-serif" font-size="18" font-weight="bold" fill="#0f172a">tes_melintasi_batas.nmea</text>
+  <text x="50.0" y="34" font-family="sans-serif" font-size="18" font-weight="bold" fill="#0f172a">data/tes_melintasi_batas.nmea</text>
   <rect x="50.0" y="55.0" width="800.0" height="545.0" fill="#ffffff" stroke="#94a3b8"/>
   <rect x="262.4" y="107.7" width="375.3" height="398.9" fill="none" stroke="#94a3b8" stroke-dasharray="6,4"/>
   <polygon points="272.1,496.1 306.8,506.6 447.2,504.2 552.1,500.2 598.9,442.0 593.2,365.3 618.3,280.5 627.9,187.7 637.6,157.0 632.8,137.6 538.4,107.7 441.5,108.5 360.0,112.6 281.7,116.6 268.0,159.4 262.4,373.4 " fill="#10b981" fill-opacity="0.14" stroke="#059669" stroke-width="2"/>

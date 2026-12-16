@@ -1,5 +1,4 @@
-# SCENARIO=near-boundary
-# Skenario 2a: Uji Dekat Batas Selatan (Jalan I ITB) dengan fluktuasi noise singkat ke luar poligon
+# Uji dekat batas selatan Jalan I ITB
 $GPRMC,080001.00,A,0653.5607,S,10736.6035,E,4.50,0.00,161226,,,A*4C
 $GPRMC,080002.00,A,0653.5601,S,10736.6047,E,4.50,0.00,161226,,,A*4C
 $GPRMC,080003.00,A,0653.5611,S,10736.6060,E,4.50,0.00,161226,,,A*49

@@ -8,7 +8,6 @@ static const char CSV_HEADER[] =
     "seq_id,utc_time,raw_lat,raw_lon,filt_lat,filt_lon,"
     "fix_status,jump_rejected,geofence_status,warning_active,emergency_trigger";
 
-/* Menambah satu karakter ke buffer dengan proteksi anti-overflow. */
 static void put_ch(char *buf, uint16_t cap, uint16_t *pos, char ch) {
     if ((*pos + 1U) < cap) {
         buf[*pos] = ch;
@@ -17,7 +16,6 @@ static void put_ch(char *buf, uint16_t cap, uint16_t *pos, char ch) {
     }
 }
 
-/* Menambah string konstan ke buffer secara aman anti-overflow. */
 static void put_str(char *buf, uint16_t cap, uint16_t *pos, const char *s) {
     uint16_t i;
     for (i = 0U; s[i] != '\0'; ++i) {
@@ -25,7 +23,6 @@ static void put_str(char *buf, uint16_t cap, uint16_t *pos, const char *s) {
     }
 }
 
-/* Memformat uint32_t ke desimal ASCII tanpa stdio agar ringan di AVR. */
 static void put_u32(char *buf, uint16_t cap, uint16_t *pos, uint32_t val) {
     char    tmp[10];
     uint8_t n = 0U;
@@ -43,17 +40,13 @@ static void put_u32(char *buf, uint16_t cap, uint16_t *pos, uint32_t val) {
     }
 }
 
-/* Memformat bilangan 2 digit zero-padded (00-99) untuk jam/menit/detik. */
 static void put_2d(char *buf, uint16_t cap, uint16_t *pos, uint8_t val) {
     uint8_t v = (val > 99U) ? 99U : val;
     put_ch(buf, cap, pos, (char)('0' + (v / 10U)));
     put_ch(buf, cap, pos, (char)('0' + (v % 10U)));
 }
 
-/*
- * Memformat int32_t (derajat x 10^7) ke desimal 7 digit (mis. -68915000 -> -6.8915000)
- * memakai aritmetika integer murni karena printf %f dinonaktifkan di avr-gcc.
- */
+/* Format fixed-point 1e7 ke 7 desimal tanpa %f */
 static void put_coord_e7(char *buf, uint16_t cap, uint16_t *pos, int32_t e7) {
     uint32_t mag;
     uint32_t frac;
@@ -78,13 +71,11 @@ static void put_coord_e7(char *buf, uint16_t cap, uint16_t *pos, int32_t e7) {
     }
 }
 
-/* Membulatkan derajat double ke int32_t (x 10^7) untuk parser sisi PC. */
 static void deg_to_e7(double deg, int32_t *out_e7) {
     double s = deg * (double)TELEMETRY_COORD_SCALE;
     *out_e7 = (s >= 0.0) ? (int32_t)(s + 0.5) : (int32_t)(s - 0.5);
 }
 
-/* Menerjemahkan label teks (atau kode angka lama 0/1/2) kembali ke nilai enum. */
 static void decode_fix(const char *s, uint8_t *val, uint8_t *ok) {
     *ok = 1U;
     if ((strcmp(s, "NO_FIX") == 0) || (strcmp(s, "0") == 0))       { *val = (uint8_t)FIX_NONE; }
@@ -170,7 +161,6 @@ void telemetry_format_csv_line(const LogRecord *rec, char *out_buf,
     put_coord_e7(out_buf, buf_size, &pos, rec->filtered_pos.lon_e7);
     put_ch(out_buf, buf_size, &pos, ',');
 
-    /* 5 kolom status dalam format teks yang langsung mudah dibaca */
     if (rec->fix_status == (uint8_t)FIX_VALID)        { fix_str = "VALID"; }
     else if (rec->fix_status == (uint8_t)FIX_CORRUPT) { fix_str = "CORRUPT"; }
     else                                              { fix_str = "NO_FIX"; }
@@ -213,7 +203,6 @@ void telemetry_parse_csv_line(const char *line, LogRecord *out_rec, uint8_t *out
                      &seq, &hh, &mm, &ss, &rlat, &rlon, &flat, &flon,
                      s_fix, s_jmp, s_geo, s_wrn, s_emg, &extra);
 
-    /* Tepat 13 nilai harus terbaca (tanpa karakter sampah 'extra' di belakang) */
     if (matched != 13) {
         return;
     }

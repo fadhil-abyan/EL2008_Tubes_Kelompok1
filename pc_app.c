@@ -100,7 +100,6 @@ static void load_config(const char *path, GeofenceConfig *geo, AppParams *prm) {
     compute_bounds(geo);
 }
 
-/* Mode 1 (plot): Impor & sanitasi file CSV hasil rekaman Arduino (Serial Monitor). */
 static void run_mode_plot(const char *in_csv, const char *out_csv, uint32_t *out_skipped) {
     FILE     *fin = fopen(in_csv, "r");
     FILE     *fout;
@@ -142,7 +141,6 @@ static void run_mode_plot(const char *in_csv, const char *out_csv, uint32_t *out
     fclose(fout);
 }
 
-/* Mode 2 (verify): Test harness menjalankan modul 1-4 pada file NMEA rekaman/sintetis. */
 static void run_mode_verify(const char *in_nmea, const char *out_csv,
                             const GeofenceConfig *geo, const AppParams *prm) {
     FILE          *fin = fopen(in_nmea, "r");

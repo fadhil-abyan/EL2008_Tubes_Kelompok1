@@ -1,0 +1,17 @@
+=== RINGKASAN EVALUASI (hasil/hasil_lapangan_stasioner.csv) ===
+Total=319 | VALID=319 | NO-FIX=0 | CORRUPT=0 | Jump=0 | SkipCSV=0
+Sebaran RMS : Raw = 1.872 m | Terfilter = 1.884 m | Reduksi = -0.7%
+Geofence    : INSIDE=319 | OUTSIDE=0 | UNKNOWN=0
+Alert       : WARNING=0 sampel | EMERGENCY=0 sampel
+Memori Inti : Host PC = 412 B | AVR 8-bit = 407 B (19.9% dari 2048 B SRAM Uno)
+Plot SVG    : hasil/plot_lapangan_stasioner.svg (OK)
+./pc_app plot data/uji_lapangan_keluar_batas.csv hasil/hasil_lapangan_keluar.csv    hasil/plot_lapangan_keluar.svg    config_polygon.txt
+
+=== RINGKASAN EVALUASI (hasil/hasil_lapangan_keluar.csv) ===
+Total=483 | VALID=469 | NO-FIX=10 | CORRUPT=4 | Jump=0 | SkipCSV=0
+Sebaran RMS : Raw = 68.974 m | Terfilter = 69.078 m | Reduksi = -0.2%
+Geofence    : INSIDE=330 | OUTSIDE=152 | UNKNOWN=1
+Alert       : WARNING=150 sampel | EMERGENCY=148 sampel
+Delay Deteksi (dari GEO_OUTSIDE #1): WARNING = 2 dtk | EMERGENCY = 4 dtk
+Memori Inti : Host PC = 412 B | AVR 8-bit = 407 B (19.9% dari 2048 B SRAM Uno)
+Plot SVG    : hasil/plot_lapangan_keluar.svg (OK)
